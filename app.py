@@ -1,21 +1,41 @@
+# url = "https://youtu.be/i68kdMPufE0"
+
+
 
 import streamlit as st
 import yt_dlp
 import os
 from pathlib import Path
+import shutil
 
+
+# -------------------------------
+# PAGE CONFIGURATION
+# -------------------------------
 
 st.set_page_config(
     page_title="YouTube Downloader",
     page_icon="🎬",
     layout="centered"
 )
+st.write("Deno path:", shutil.which("deno"))
+st.write("yt-dlp version:", yt_dlp.version.__version__)
 
 st.title("🎬 YouTube Video Downloader - Naresh kumar")
 st.write("Download videos in MP4 and audio in MP3 format.")
 
+
+# -------------------------------
+# DOWNLOAD DIRECTORY
+# -------------------------------
+
 DOWNLOAD_DIR = Path.home() / "Downloads" / "YT Downloader"
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# -------------------------------
+# PROGRESS TRACKING
+# -------------------------------
 
 progress_bar = st.progress(0)
 status_text = st.empty()
@@ -38,6 +58,11 @@ def progress_hook(d):
 
         status_text.write("Download completed. Processing file...")
 
+
+# -------------------------------
+# DOWNLOAD VIDEO FUNCTION
+# -------------------------------
+
 def download_video(url):
 
     video_options = {
@@ -56,6 +81,11 @@ def download_video(url):
 
     with yt_dlp.YoutubeDL(video_options) as ydl:
         ydl.download([url])
+
+
+# -------------------------------
+# DOWNLOAD AUDIO FUNCTION
+# -------------------------------
 
 def download_audio(url):
 
@@ -80,6 +110,11 @@ def download_audio(url):
     with yt_dlp.YoutubeDL(audio_options) as ydl:
         ydl.download([url])
 
+
+# -------------------------------
+# USER INTERFACE
+# -------------------------------
+
 video_url = st.text_input(
     "Enter YouTube Video URL",
     placeholder="https://www.youtube.com/watch?v=..."
@@ -93,6 +128,11 @@ download_type = st.selectbox(
         "Only Audio (MP3)"
     ]
 )
+
+
+# -------------------------------
+# START DOWNLOAD
+# -------------------------------
 
 if st.button("Start Download", type="primary"):
 
@@ -132,6 +172,11 @@ if st.button("Start Download", type="primary"):
             if thumbnail:
                 st.image(thumbnail, width=400)
 
+
+            # -------------------------------
+            # ONLY VIDEO
+            # -------------------------------
+
             if download_type == "Only Video (MP4)":
 
                 st.subheader("Downloading Video")
@@ -141,6 +186,11 @@ if st.button("Start Download", type="primary"):
 
                 st.success("Video downloaded successfully!")
 
+
+            # -------------------------------
+            # ONLY AUDIO
+            # -------------------------------
+
             elif download_type == "Only Audio (MP3)":
 
                 st.subheader("Downloading Audio")
@@ -149,6 +199,11 @@ if st.button("Start Download", type="primary"):
                 download_audio(video_url)
 
                 st.success("Audio downloaded successfully!")
+
+
+            # -------------------------------
+            # BOTH VIDEO AND AUDIO
+            # -------------------------------
 
             else:
 
@@ -164,6 +219,11 @@ if st.button("Start Download", type="primary"):
 
                 st.success("Audio downloaded successfully!")
 
+
+            # -------------------------------
+            # DOWNLOAD COMPLETED
+            # -------------------------------
+
             progress_bar.progress(100)
 
             status_text.success("Download completed!")
@@ -175,6 +235,11 @@ if st.button("Start Download", type="primary"):
         except Exception as e:
 
             st.error(f"Download failed: {str(e)}")
+
+
+# -------------------------------
+# FOOTER
+# -------------------------------
 
 st.divider()
 
