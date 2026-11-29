@@ -1,3 +1,2 @@
 streamlit
-yt-dlp[default,deno]
-imageio-ffmpeg
+yt-dlp[default]
