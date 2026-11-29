@@ -7,6 +7,17 @@ import yt_dlp
 import os
 from pathlib import Path
 import shutil
+import subprocess
+
+deno_path = shutil.which("deno")
+
+if deno_path:
+    result = subprocess.run(
+        [deno_path, "--version"],
+        capture_output=True,
+        text=True
+    )
+    st.write("Deno version:", result.stdout)
 
 
 # -------------------------------
