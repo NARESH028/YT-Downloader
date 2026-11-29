@@ -84,7 +84,8 @@ def download_video(url):
         ),
         "progress_hooks": [progress_hook],
         "noplaylist": True,
-        "quiet": True,
+        "quiet": False,
+        "verbose": True,
         "js_runtimes": {
             "deno": {}
         }
