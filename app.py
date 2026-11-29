@@ -1,14 +1,9 @@
-# url = "https://youtu.be/i68kdMPufE0"
-
 
 import streamlit as st
 import yt_dlp
 import os
 from pathlib import Path
 
-# -------------------------------
-# PAGE CONFIGURATION
-# -------------------------------
 
 st.set_page_config(
     page_title="YouTube Downloader",
@@ -19,16 +14,8 @@ st.set_page_config(
 st.title("🎬 YouTube Video Downloader - Naresh kumar")
 st.write("Download videos in MP4 and audio in MP3 format.")
 
-# -------------------------------
-# DOWNLOAD DIRECTORY
-# -------------------------------
-
 DOWNLOAD_DIR = Path.home() / "Downloads" / "YT Downloader"
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
-# -------------------------------
-# PROGRESS TRACKING
-# -------------------------------
 
 progress_bar = st.progress(0)
 status_text = st.empty()
@@ -51,34 +38,38 @@ def progress_hook(d):
 
         status_text.write("Download completed. Processing file...")
 
-
-# -------------------------------
-# DOWNLOAD FUNCTION
-# -------------------------------
-
 def download_video(url):
 
     video_options = {
         "format": "bestvideo+bestaudio/best",
         "merge_output_format": "mp4",
-        "outtmpl": str(DOWNLOAD_DIR / "%(title).150B [%(id)s].%(ext)s"),
+        "outtmpl": str(
+            DOWNLOAD_DIR / "%(title).150B [%(id)s].%(ext)s"
+        ),
         "progress_hooks": [progress_hook],
         "noplaylist": True,
-        "quiet": True
+        "quiet": True,
+        "js_runtimes": {
+            "deno": {}
+        }
     }
 
     with yt_dlp.YoutubeDL(video_options) as ydl:
         ydl.download([url])
 
-
 def download_audio(url):
 
     audio_options = {
         "format": "bestaudio/best",
-        "outtmpl": str(DOWNLOAD_DIR / "%(title).150B [%(id)s].%(ext)s"),
+        "outtmpl": str(
+            DOWNLOAD_DIR / "%(title).150B [%(id)s].%(ext)s"
+        ),
         "progress_hooks": [progress_hook],
         "noplaylist": True,
         "quiet": True,
+        "js_runtimes": {
+            "deno": {}
+        },
         "postprocessors": [{
             "key": "FFmpegExtractAudio",
             "preferredcodec": "mp3",
@@ -88,12 +79,6 @@ def download_audio(url):
 
     with yt_dlp.YoutubeDL(audio_options) as ydl:
         ydl.download([url])
-
-
-
-# -------------------------------
-# USER INTERFACE
-# -------------------------------
 
 video_url = st.text_input(
     "Enter YouTube Video URL",
@@ -127,10 +112,14 @@ if st.button("Start Download", type="primary"):
 
                 info_options = {
                     "quiet": True,
-                    "noplaylist": True
+                    "noplaylist": True,
+                    "js_runtimes": {
+                        "deno": {}
+                    }
                 }
 
                 with yt_dlp.YoutubeDL(info_options) as ydl:
+
                     info = ydl.extract_info(
                         video_url,
                         download=False
@@ -143,7 +132,6 @@ if st.button("Start Download", type="primary"):
             if thumbnail:
                 st.image(thumbnail, width=400)
 
-            # ONLY VIDEO
             if download_type == "Only Video (MP4)":
 
                 st.subheader("Downloading Video")
@@ -153,7 +141,6 @@ if st.button("Start Download", type="primary"):
 
                 st.success("Video downloaded successfully!")
 
-            # ONLY AUDIO
             elif download_type == "Only Audio (MP3)":
 
                 st.subheader("Downloading Audio")
@@ -163,7 +150,6 @@ if st.button("Start Download", type="primary"):
 
                 st.success("Audio downloaded successfully!")
 
-            # BOTH
             else:
 
                 st.subheader("Downloading Video + Audio")
@@ -189,10 +175,6 @@ if st.button("Start Download", type="primary"):
         except Exception as e:
 
             st.error(f"Download failed: {str(e)}")
-
-# -------------------------------
-# FOOTER
-# -------------------------------
 
 st.divider()
 
