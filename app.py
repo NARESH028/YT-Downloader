@@ -4,6 +4,15 @@ import yt_dlp
 import os
 import shutil
 from pathlib import Path
+import importlib.metadata
+
+try:
+    plugin_version = importlib.metadata.version(
+        "bgutil-ytdlp-pot-provider"
+    )
+    st.success(f"PO Token Plugin: {plugin_version}")
+except importlib.metadata.PackageNotFoundError:
+    st.error("PO Token Plugin not installed")
 
 
 # -------------------------------
