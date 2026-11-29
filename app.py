@@ -1,23 +1,9 @@
-# url = "https://youtu.be/i68kdMPufE0"
-
-
 
 import streamlit as st
 import yt_dlp
 import os
-from pathlib import Path
 import shutil
-import subprocess
-
-deno_path = shutil.which("deno")
-
-if deno_path:
-    result = subprocess.run(
-        [deno_path, "--version"],
-        capture_output=True,
-        text=True
-    )
-    st.write("Deno version:", result.stdout)
+from pathlib import Path
 
 
 # -------------------------------
@@ -29,10 +15,28 @@ st.set_page_config(
     page_icon="🎬",
     layout="centered"
 )
-st.write("Deno path:", shutil.which("deno"))
-st.write("yt-dlp version:", yt_dlp.version.__version__)
+
+
+# -------------------------------
+# SYSTEM DIAGNOSTICS
+# -------------------------------
 
 st.title("🎬 YouTube Video Downloader - Naresh kumar")
+
+deno_path = shutil.which("deno")
+
+if deno_path:
+    st.success(f"Deno path: {deno_path}")
+else:
+    st.warning("Deno is not available in this environment.")
+
+st.write("yt-dlp version:", yt_dlp.version.__version__)
+
+with st.expander("System Diagnostic Details"):
+    st.write("Deno path:", deno_path)
+    st.write("PATH:", os.environ.get("PATH"))
+
+
 st.write("Download videos in MP4 and audio in MP3 format.")
 
 
@@ -108,7 +112,8 @@ def download_audio(url):
         ),
         "progress_hooks": [progress_hook],
         "noplaylist": True,
-        "quiet": True,
+        "quiet": False,
+        "verbose": True,
         "js_runtimes": {
             "deno": {}
         },
@@ -152,7 +157,10 @@ if st.button("Start Download", type="primary"):
 
         st.error("Please enter a YouTube video URL.")
 
-    elif "youtube.com" not in video_url and "youtu.be" not in video_url:
+    elif not (
+        "youtube.com" in video_url.lower()
+        or "youtu.be" in video_url.lower()
+    ):
 
         st.error("Please enter a valid YouTube URL.")
 
@@ -163,7 +171,8 @@ if st.button("Start Download", type="primary"):
             with st.spinner("Fetching video information..."):
 
                 info_options = {
-                    "quiet": True,
+                    "quiet": False,
+                    "verbose": True,
                     "noplaylist": True,
                     "js_runtimes": {
                         "deno": {}
@@ -222,11 +231,13 @@ if st.button("Start Download", type="primary"):
                 st.subheader("Downloading Video + Audio")
 
                 progress_bar.progress(0)
+
                 download_video(video_url)
 
                 st.success("Video downloaded successfully!")
 
                 progress_bar.progress(0)
+
                 download_audio(video_url)
 
                 st.success("Audio downloaded successfully!")
@@ -244,7 +255,10 @@ if st.button("Start Download", type="primary"):
                 f"Files saved in: {DOWNLOAD_DIR}"
             )
 
+
         except Exception as e:
+
+            status_text.error("Download failed!")
 
             st.error(f"Download failed: {str(e)}")
 
